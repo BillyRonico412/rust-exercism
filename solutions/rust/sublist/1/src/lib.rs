@@ -7,32 +7,25 @@ pub enum Comparison {
 }
 
 pub fn sublist(first_list: &[i32], second_list: &[i32]) -> Comparison {
-    if first_list.len() == second_list.len() {
-        for (i, n1) in first_list.iter().enumerate() {
-            if *n1 != second_list[i] {
-                return Comparison::Unequal;
-            }
-        }
-        return Comparison::Equal;
-    }
-    if first_list.len() == 0 {
-        return Comparison::Sublist;
-    }
-    if second_list.len() == 0 {
-        return Comparison::Superlist;
-    }
-    let (super_list, sub_list, comp) = if first_list.len() >= second_list.len() {
-        (first_list, second_list, Comparison::Superlist)
+    if first_list == second_list {
+        Comparison::Equal
+    } else if is_parent(first_list, second_list) {
+        Comparison::Superlist
+    } else if is_parent(second_list, first_list) {
+        Comparison::Sublist
     } else {
-        (second_list, first_list, Comparison::Sublist)
-    };
-    for (i, _) in super_list[..(super_list.len() - sub_list.len() + 1)]
-        .iter()
-        .enumerate()
-    {
-        if super_list[i..(i + sub_list.len() as usize)] == *sub_list {
-            return comp;
-        }
+        Comparison::Unequal
     }
-    Comparison::Unequal
+}
+
+fn is_parent(parent_list: &[i32], child_list: &[i32]) -> bool {
+    if parent_list.len() < child_list.len() {
+        return false;
+    }
+    if child_list.len() == 0 {
+        return true;
+    }
+    parent_list
+        .windows(child_list.len())
+        .any(|window| window == child_list)
 }
