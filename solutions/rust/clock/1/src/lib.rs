@@ -1,29 +1,9 @@
-use std::fmt::{Debug, Display};
+use std::fmt::Display;
 
+#[derive(Debug, PartialEq, Eq)]
 pub struct Clock {
     hours: i32,
     minutes: i32,
-}
-
-fn mod_eucludien(x: i32, y: i32) -> i32 {
-    ((x % y) + y) % y
-}
-
-impl Clock {
-    pub fn new(hours: i32, minutes: i32) -> Self {
-        let hours_by_minutes = minutes / 60;
-        let mut hours = hours + hours_by_minutes;
-        if minutes < 0 && minutes % 60 != 0 {
-            hours -= 1;
-        }
-        hours = mod_eucludien(hours, 24);
-        let minutes = mod_eucludien(minutes, 60);
-        Clock { hours, minutes }
-    }
-
-    pub fn add_minutes(&self, minutes: i32) -> Self {
-        Clock::new(self.hours, self.minutes + minutes)
-    }
 }
 
 impl Display for Clock {
@@ -32,14 +12,19 @@ impl Display for Clock {
     }
 }
 
-impl PartialEq for Clock {
-    fn eq(&self, other: &Self) -> bool {
-        self.hours == other.hours && self.minutes == other.minutes
+impl Clock {
+    pub fn new(hours: i32, minutes: i32) -> Self {
+        let all_minutes = hours * 60 + minutes;
+        let minutes = all_minutes.rem_euclid(60);
+        let mut hours = all_minutes / 60;
+        if all_minutes < 0 && minutes.rem_euclid(60) != 0 {
+            hours -= 1;
+        }
+        hours = hours.rem_euclid(24);
+        Clock { hours, minutes }
     }
-}
 
-impl Debug for Clock {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:02}:{:02}", self.hours, self.minutes)
+    pub fn add_minutes(&self, minutes: i32) -> Self {
+        Clock::new(self.hours, self.minutes + minutes)
     }
 }
